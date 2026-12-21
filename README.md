@@ -1,49 +1,50 @@
 # Buscador de clima
 
-Aplicación web para consultar el **tiempo actual** por ciudad y país. Muestra el nombre de la localidad, una descripción del tiempo en español, un icono y las temperaturas actual, máxima y mínima en grados Celsius, redondeadas al entero más cercano.
+Consultá el **tiempo actual** de una ciudad desde el celular, la tablet o la computadora. El buscador usa datos de OpenWeather para mostrar la temperatura en grados Celsius (°C), un icono y una descripción del tiempo en español.
 
-Los valores máximo y mínimo corresponden a la [observación actual de OpenWeather](https://openweathermap.org/api/current). No representan un pronóstico diario.
+## Cómo usarlo
 
-## Ejecutar en local
+Escribí **San José** en el campo *Ciudad*, elegí **Costa Rica** y pulsá **Consultar Clima**. Cuando llegan los datos, aparece una tarjeta con el nombre de la localidad, las condiciones del tiempo y las temperaturas actual, máxima y mínima de esa observación. [Cómo interpreta OpenWeather estas temperaturas](https://openweathermap.org/api/current)
 
-Necesitas Node.js, pnpm y una [clave de API de OpenWeather](https://home.openweathermap.org/api_keys). La compilación se comprobó con Node.js 24.19.0 y pnpm 11.21.0.
+Podés buscar ciudades de **Argentina, Colombia, Costa Rica, España, Estados Unidos, México y Perú**. Si la búsqueda no encuentra la localidad, el formulario te invita a revisar el nombre y el país. Si falla la conexión, podés volver a intentar con los mismos datos.
 
-1. Desde la raíz del proyecto, instala las dependencias con el archivo de bloqueo del repositorio.
+## Cómo funciona
+
+Cada búsqueda hace dos consultas. Primero, la aplicación envía la ciudad y el país a OpenWeather para obtener las coordenadas de la primera coincidencia. Después, usa esa latitud y longitud para pedir el tiempo actual. Antes de mostrar la tarjeta, valida la respuesta y convierte las temperaturas de kelvin a Celsius. [API de geocodificación](https://openweathermap.org/api/geocoding-api) · [API de tiempo actual](https://openweathermap.org/api/current)
+
+## Tecnologías
+
+| Tecnología | Uso en el proyecto |
+| --- | --- |
+| React y TypeScript | Construyen el formulario y la tarjeta de resultado, con tipos para los datos de búsqueda y del tiempo. |
+| Axios | Envía las consultas HTTPS a OpenWeather y limita el tiempo de espera de cada petición. |
+| Zod | Valida las coordenadas y los datos meteorológicos que devuelve la API. |
+| CSS Modules | Define los estilos de cada componente. El formulario adapta sus columnas al espacio disponible y comparte con la tarjeta un fondo translúcido sobre el vídeo. |
+| Vite | Sirve la aplicación durante el desarrollo y genera la versión de producción. |
+| ESLint | Revisa el código con las reglas configuradas para el proyecto. |
+
+## Ejecutar el proyecto en local
+
+El proyecto se ha probado con Node.js 24 y pnpm 11. Para consultar datos necesitás una [clave de OpenWeather](https://home.openweathermap.org/api_keys).
+
+1. Desde la raíz del repositorio, instalá las dependencias.
 
    ```sh
    pnpm install --frozen-lockfile
    ```
 
-2. Crea o edita `.env.local` junto a `package.json` y sustituye el valor de ejemplo por tu clave.
+2. Creá un archivo `.env.local` junto a `package.json` y reemplazá el valor de ejemplo por tu clave.
 
    ```dotenv
    VITE_API_KEY=tu_clave_de_openweather
    ```
 
-3. Ejecuta `pnpm dev` y abre la URL que indique Vite en la terminal. Si cambias la clave, reinicia el servidor.
+3. Iniciá el servidor y abrí la dirección que muestra la terminal.
 
-4. Escribe **San José**, selecciona **Costa Rica** y pulsa **Consultar Clima**. También puedes buscar en Estados Unidos, México, Argentina, Colombia, España y Perú.
+   ```sh
+   pnpm dev
+   ```
 
-## Comandos
+Para revisar el código, ejecutá `pnpm lint`. Para probar la versión de producción, ejecutá `pnpm build` y luego `pnpm preview`.
 
-| Comando | Función |
-| --- | --- |
-| `pnpm dev` | Inicia el servidor de desarrollo de Vite. |
-| `pnpm lint` | Revisa el código con ESLint. |
-| `pnpm build` | Comprueba los tipos con TypeScript y genera la aplicación en `dist/`. |
-| `pnpm preview` | Sirve la última compilación en local. Ejecuta antes `pnpm build`. |
-
-El proyecto todavía no incluye pruebas automatizadas.
-
-## Cómo funciona la búsqueda
-
-1. [Form](src/components/Form/Form.tsx) recoge la ciudad y uno de los países de la [lista de países](src/data/countries.ts). Antes de consultar, se comprueba que ambos campos tengan valor.
-2. El hook [useWeather](src/hooks/useWather.ts) usa Axios para consultar `/geo/1.0/direct` con la ciudad y el código de país. Toma las coordenadas de la primera coincidencia.
-3. Con esas coordenadas, el hook consulta `/data/2.5/weather`. [WeatherSchema](src/schema/SchemaWeather.ts) valida los datos meteorológicos con Zod antes de actualizar el estado de React.
-4. [DetailsWeather](src/components/DetailsWeather/DetailsWeather.tsx) muestra la descripción en español y el icono de la primera condición y [convierte las temperaturas](src/utils/temperature.ts) de kelvin a Celsius. La interfaz utiliza CSS Modules y un vídeo de fondo local.
-
-Al iniciar una consulta se oculta el resultado anterior y aparece «Buscando el clima…». La tarjeta se muestra cuando llega una respuesta válida. Si la ciudad no tiene coincidencias, falla la conexión o el servicio devuelve datos inválidos, aparece un mensaje debajo del botón. Podés corregir los campos o repetir la consulta. Solo la búsqueda más reciente actualiza la pantalla.
-
-## Limitaciones actuales
-
-- **La clave es visible en el navegador.** Git ignora `.env.local`, pero [Vite incluye las variables `VITE_*` en el código del cliente](https://vite.dev/guide/env-and-mode). Para mantener la clave privada, realiza las consultas desde un servidor que la almacene fuera del cliente.
+**Al publicar una copia**, tené en cuenta que la aplicación consulta OpenWeather desde el navegador. Git ignora `.env.local`, pero Vite incluye el valor de `VITE_API_KEY` en el código que reciben los visitantes. Si necesitás mantener la clave privada, hacé las consultas desde un servidor que la almacene. [Variables de entorno en Vite](https://vite.dev/guide/env-and-mode)
