@@ -11,7 +11,7 @@ export const WeatherSchema = z.object({
         z.object({
             main: z.string(),
             description: z.string(),
-            icon: z.string()
+            icon: z.string().min(1)
         })
-    )
+    ).min(1)
 })

@@ -1,58 +1,37 @@
-import type { WeatherType } from "../../types";
-import { temperature } from "../../utils/temperature";
+import type { WeatherType } from '../../types'
+import { temperature } from '../../utils/temperature'
+import panelStyles from '../Panel.module.css'
 import styles from './DetailsWeather.module.css'
 
-type weatherProps = {
-    weather : WeatherType
+function celsius(kelvin: number) {
+    return Math.round(temperature(kelvin))
 }
 
-export default function DetailsWeather( {weather} : weatherProps ) {
-  return (
-    <div className={styles.container}>
+export default function DetailsWeather({ weather }: { weather: WeatherType }) {
+    const { name, main } = weather
+    const { description, icon } = weather.weather[0]
 
-    <p className={styles.city}>
-        {weather.name}
-    </p>
-
-    <div className={styles.weatherInfo}>
-
-        <div className={styles.condition}>
-            <p className={styles.main}>
-                {weather.weather[0].main}
-            </p>
-
-            <p className={styles.description}>
-                {weather.weather[0].description}
-            </p>
-        </div>
-
-        <img
-            className={styles.icon}
-            src={`https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`}
-            alt={weather.weather[0].main}
-        />
-
-    </div>
-
-    <div className={styles.temperatures}>
-
-        <div className={styles.temperature}>
-            <span>Actual</span>
-            <p>{temperature(weather.main.temp).toFixed(0)}&deg;</p>
-        </div>
-
-        <div className={styles.temperature}>
-            <span>Máxima</span>
-            <p>{temperature(weather.main.temp_max).toFixed(0)}&deg;</p>
-        </div>
-
-        <div className={styles.temperature}>
-            <span>Mínima</span>
-            <p>{temperature(weather.main.temp_min).toFixed(0)}&deg;</p>
-        </div>
-
-    </div>
-
-</div>
-  )
+    return (
+        <section className={`${panelStyles.panel} ${styles.card}`} aria-labelledby="city-name">
+            <h2 className={styles.city} id="city-name">{name}</h2>
+            <div className={styles.condition}>
+                <p>{description}</p>
+                <img src={`https://openweathermap.org/img/wn/${icon}@2x.png`} alt="" />
+            </div>
+            <dl className={styles.temperatures}>
+                <div>
+                    <dt>Actual</dt>
+                    <dd>{celsius(main.temp)} °C</dd>
+                </div>
+                <div>
+                    <dt>Máxima</dt>
+                    <dd>{celsius(main.temp_max)} °C</dd>
+                </div>
+                <div>
+                    <dt>Mínima</dt>
+                    <dd>{celsius(main.temp_min)} °C</dd>
+                </div>
+            </dl>
+        </section>
+    )
 }

@@ -1,24 +1,33 @@
 import type React from 'react';
 import { countries } from '../../data/countries';
+import panelStyles from '../Panel.module.css'
 import styles from './Form.module.css'
 import { useState } from 'react';
 import Alert from '../Alert/Alert';
-import type { SearchType } from '../../types';
+import type { SearchType, WeatherSearchState } from '../../types';
 
 type FormProps = {
     fetchWeather: (search: SearchType) => Promise<void>
+    status: WeatherSearchState['status']
 }
 
-export default function Form({fetchWeather} : FormProps) {
+const messages = {
+    idle: '',
+    loading: 'Buscando el clima…',
+    invalid: 'Todos los campos son obligatorios',
+    'not-found': 'No encontramos esa ciudad. Revisá el nombre y el país.',
+    'network-error': 'No se pudo conectar con OpenWeather. Revisá tu conexión y volvé a consultar.',
+    'service-error': 'No pudimos obtener los datos del clima. Volvé a consultar en unos minutos.',
+    success: ''
+}
+
+export default function Form({ fetchWeather, status }: FormProps) {
 
     //Creamos el state donde almacenamos la informacion
     const [search, setSearch] = useState<SearchType>({
         city: '',
         country: ''
     })
-
-    //Creamos el state de la alerta
-    const [alert, setAlert] = useState('')
 
     //Creamos la funcion que obtiene informacion del formulario
     const hanldeChange = (e: React.ChangeEvent<HTMLInputElement> | React.ChangeEvent<HTMLSelectElement>) => {
@@ -28,31 +37,20 @@ export default function Form({fetchWeather} : FormProps) {
         })
     }
 
-    //Creamos la funcion para validar el formulario
     const handleSubmit = ( e: React.SubmitEvent<HTMLFormElement> ) => {
         e.preventDefault()
-        
-        if(Object.values(search).includes('')){
-            setAlert('Todos los campos son obligatorios')
-            return
-        }
-
-        //Una vez valida el formulario
-        //Llama a la API
         fetchWeather(search)
-
     }
 
   return (
-    <section className={styles.container}>
+    <section className={panelStyles.panel}>
         
         <h2 className={styles.title}>Consulta el tiempo desde cualquier lugar</h2>
         
         <p className={styles.description}>
-            Ingresá la ciudad y el país para obtener los pronósticos del clima
+            Ingresá la ciudad y el país para consultar el clima actual
         </p>
 
-        {alert && <Alert>{alert}</Alert>}
       <form 
         className={styles.form}
         onSubmit={ handleSubmit }
@@ -64,7 +62,7 @@ export default function Form({fetchWeather} : FormProps) {
             id="city"
             name="city"
             type="text"
-            placeholder="Ej: New York, San José, Bogotá, etc.."
+            placeholder="Ej. San José o Bogotá"
             onChange={hanldeChange}
             value={search.city}
           />
@@ -79,7 +77,7 @@ export default function Form({fetchWeather} : FormProps) {
             value={search.country}
           >
             <option value="">
-              -- Seleccione --
+              Seleccioná un país
             </option>
             {countries.map( country => (
                 <option 
@@ -95,7 +93,11 @@ export default function Form({fetchWeather} : FormProps) {
         <input className={styles.submit} type="submit" value="Consultar Clima"/>
 
       </form>
-
+      <div role="status" aria-atomic="true">
+        {status === 'loading'
+          ? <p className={styles.loading}>{messages.loading}</p>
+          : messages[status] && <Alert>{messages[status]}</Alert>}
+      </div>
     </section>
   )
 }

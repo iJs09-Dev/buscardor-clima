@@ -6,20 +6,17 @@ import useWeather from './hooks/useWather'
 
 function App() {
   
-  const { fetchWeather, weather } = useWeather()
+  const { fetchWeather, state } = useWeather()
 
   return (
     <>
       <BackgroundVideo/>
 
-      <h1 className={styles.tittle}>Buscador de clima</h1>
-
-      <div className={styles.container}>
-          <Form
-            fetchWeather={fetchWeather}
-          />
-          <DetailsWeather weather={weather}/>
-      </div>
+      <main className={styles.page}>
+        <h1 className={styles.title}>Buscador de clima</h1>
+        <Form fetchWeather={fetchWeather} status={state.status} />
+        {state.status === 'success' && <DetailsWeather weather={state.weather} />}
+      </main>
     </>
   )
 }

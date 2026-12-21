@@ -7,8 +7,12 @@ export type Country = {
 }
 
 export type SearchType = {
-    city: '',
-    country: ''
+    city: string,
+    country: string
 }
 
 export type WeatherType = z.infer< typeof WeatherSchema >
+
+export type WeatherSearchState =
+    | { status: 'idle' | 'invalid' | 'loading' | 'not-found' | 'network-error' | 'service-error' }
+    | { status: 'success'; weather: WeatherType }
