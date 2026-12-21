@@ -1,0 +1,24 @@
+:root{
+    --fuentePrincipal: "DM Serif Display", serif;;
+}
+
+html {
+  box-sizing: border-box;
+  font-size: 62.5%;
+}
+
+*, *:before, *:after {
+  box-sizing: inherit;
+}
+
+body{
+  font-size: 1.6rem;
+  font-family: var(--fuentePrincipal);
+}
+
+img{
+  width: 100%;
+  display: block;
+}
+
+

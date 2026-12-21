@@ -1,0 +1,7 @@
+.alert{
+    background-color: brown;
+    color: #FFF;
+    border-radius: 1rem;
+    padding: 1rem;
+    text-align: center;
+}
