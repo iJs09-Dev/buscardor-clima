@@ -1,5 +1,7 @@
 # Buscador de clima
 
+[Abrir el buscador de clima](https://ijs09-dev.github.io/buscardor-clima/)
+
 Consultá el **tiempo actual** de una ciudad desde el celular, la tablet o la computadora. El buscador usa datos de OpenWeather para mostrar la temperatura en grados Celsius (°C), un icono y una descripción del tiempo en español.
 
 ## Cómo usarlo
